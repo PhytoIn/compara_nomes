@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Buscador de Conflitos de Interesse</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -22,13 +23,7 @@
             --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             --shadow-hover: 0 6px 12px rgba(0, 0, 0, 0.15);
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Roboto', sans-serif;
             background-color: var(--background-color);
@@ -38,370 +33,175 @@
             margin: 0 auto;
             padding: 20px;
         }
-
         .header {
-            text-align: center;
-            margin-bottom: 40px;
-            padding: 30px 20px;
+            text-align: center; margin-bottom: 40px; padding: 30px 20px;
             background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            border-radius: 12px;
-            color: white;
-            box-shadow: var(--shadow);
+            border-radius: 12px; color: white; box-shadow: var(--shadow);
         }
-
-        .header h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            font-size: 1rem;
-            margin-bottom: 5px;
-            opacity: 0.9;
-        }
-
+        .header h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; }
+        .header p { font-size: 1rem; margin-bottom: 5px; opacity: 0.9; }
         .section {
-            background-color: var(--card-background);
-            border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: var(--shadow);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background-color: var(--card-background); border-radius: 12px;
+            padding: 25px; margin-bottom: 25px; box-shadow: var(--shadow);
+            transition: box-shadow 0.3s ease;
         }
-
-        .section:hover {
-            transform: translateY(-5px);
-            box-shadow: var(--shadow-hover);
-        }
-
+        .section:hover { box-shadow: var(--shadow-hover); }
         .section-title {
-            font-size: 1.5rem;
-            font-weight: 500;
-            margin-bottom: 20px;
-            color: var(--primary-color);
-            display: flex;
-            align-items: center;
+            font-size: 1.5rem; font-weight: 500; margin-bottom: 20px;
+            color: var(--primary-color); display: flex; align-items: center;
         }
-
-        .section-title i {
-            margin-right: 10px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-
+        .section-title i { margin-right: 10px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; }
         textarea, input[type="text"], select {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-family: 'Roboto', sans-serif;
-            font-size: 1rem;
+            width: 100%; padding: 12px 15px; border: 1px solid var(--border-color);
+            border-radius: 8px; font-family: 'Roboto', sans-serif; font-size: 1rem;
             transition: border-color 0.3s, box-shadow 0.3s;
         }
-
         textarea:focus, input[type="text"]:focus, select:focus {
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(74, 107, 223, 0.2);
-            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 107, 223, 0.2); outline: none;
         }
-
-        .slider-container {
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .slider {
-            flex-grow: 1;
-            height: 6px;
-            border-radius: 3px;
-            background: var(--border-color);
-            outline: none;
-            -webkit-appearance: none;
-        }
-
-        .slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: var(--primary-color);
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-
-        .slider::-webkit-slider-thumb:hover {
-            background: var(--primary-hover);
-        }
-
-        .slider-value {
-            min-width: 50px;
-            text-align: center;
-            font-weight: 500;
-            color: var(--primary-color);
-        }
-
-        .help-text {
-            font-size: 0.9rem;
-            color: #666;
-            margin-top: 5px;
-        }
-
-        .radio-group {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
+        .help-text { font-size: 0.9rem; color: #666; margin-top: 5px; }
+        .radio-group { display: flex; flex-direction: column; gap: 12px; }
         .radio-option {
-            display: flex;
-            align-items: center;
-            padding: 12px 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background-color 0.3s, border-color 0.3s;
+            display: flex; align-items: center; padding: 12px 15px;
+            border: 1px solid var(--border-color); border-radius: 8px;
+            cursor: pointer; transition: background-color 0.3s, border-color 0.3s;
         }
-
-        .radio-option:hover {
-            background-color: rgba(74, 107, 223, 0.05);
-        }
-
-        .radio-option.selected {
-            border-color: var(--primary-color);
-            background-color: rgba(74, 107, 223, 0.1);
-        }
-
-        .radio-option input[type="radio"] {
-            margin-right: 10px;
-        }
-
-        .collapsible {
-            margin-top: 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
+        .radio-option:hover { background-color: rgba(74, 107, 223, 0.05); }
+        .radio-option.selected { border-color: var(--primary-color); background-color: rgba(74, 107, 223, 0.1); }
+        .radio-option input[type="radio"] { margin-right: 10px; }
+        .collapsible { margin-top: 15px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
         .collapsible-header {
-            background-color: #f1f3f5;
-            padding: 12px 15px;
-            cursor: pointer;
-            font-weight: 500;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            background-color: #f1f3f5; padding: 12px 15px; cursor: pointer;
+            font-weight: 500; display: flex; justify-content: space-between; align-items: center;
         }
-
-        .collapsible-header i {
-            transition: transform 0.3s;
-        }
-
-        .collapsible-content {
-            padding: 15px;
-            display: none;
-        }
-
-        .collapsible.active .collapsible-content {
-            display: block;
-        }
-
-        .collapsible.active .collapsible-header i {
-            transform: rotate(180deg);
-        }
-
+        .collapsible-header i { transition: transform 0.3s; }
+        .collapsible-content { padding: 15px; display: none; }
+        .collapsible.active .collapsible-content { display: block; }
+        .collapsible.active .collapsible-header i { transform: rotate(180deg); }
         .file-upload {
-            margin-top: 20px;
-            border: 2px dashed var(--border-color);
-            border-radius: 12px;
-            padding: 30px;
-            text-align: center;
-            cursor: pointer;
+            margin-top: 20px; border: 2px dashed var(--border-color); border-radius: 12px;
+            padding: 30px; text-align: center; cursor: pointer;
             transition: border-color 0.3s, background-color 0.3s;
         }
-
         .file-upload:hover, .file-upload.drag-over {
-            border-color: var(--primary-color);
-            background-color: rgba(74, 107, 223, 0.05);
+            border-color: var(--primary-color); background-color: rgba(74, 107, 223, 0.05);
         }
-
-        .file-upload i {
-            font-size: 3rem;
-            color: var(--primary-color);
-            margin-bottom: 15px;
-        }
-
-        .file-upload p {
-            margin-bottom: 10px;
-            font-weight: 500;
-        }
-
-        .file-upload small {
-            color: #666;
-        }
-
+        .file-upload i { font-size: 3rem; color: var(--primary-color); margin-bottom: 15px; }
+        .file-upload p { margin-bottom: 10px; font-weight: 500; }
+        .file-upload small { color: #666; }
         .btn {
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 12px 25px;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color 0.3s, transform 0.2s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
+            background-color: var(--primary-color); color: white; border: none;
+            border-radius: 8px; padding: 12px 25px; font-size: 1rem; font-weight: 500;
+            cursor: pointer; transition: background-color 0.3s, transform 0.2s;
+            display: inline-flex; align-items: center; justify-content: center; position: relative;
         }
-
-        .btn:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-2px);
+        .btn:hover:not(:disabled) { background-color: var(--primary-hover); transform: translateY(-2px); }
+        .btn:disabled { background-color: #b0bec5; cursor: not-allowed; transform: none; }
+        .btn i { margin-right: 8px; }
+        .btn-secundario {
+            background: none; border: 1px solid var(--border-color); color: var(--primary-color);
+            padding: 6px 14px; font-size: 0.85rem; border-radius: 6px; cursor: pointer;
         }
-
-        .btn:disabled {
-            background-color: #b0bec5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .btn i {
-            margin-right: 8px;
-        }
-
-        /* Estilos para o indicador de processamento */
-        .btn-processing {
-            color: transparent;
-        }
-
+        .btn-secundario:hover { background-color: rgba(74, 107, 223, 0.08); }
+        .btn-processing { color: transparent; }
         .btn-processing::after {
-            content: "";
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            top: 50%;
-            left: 50%;
-            margin-left: -10px;
-            margin-top: -10px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spinner 0.8s linear infinite;
+            content: ""; position: absolute; width: 20px; height: 20px; top: 50%; left: 50%;
+            margin-left: -10px; margin-top: -10px; border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%; border-top-color: white; animation: spinner 0.8s linear infinite;
         }
+        @keyframes spinner { to { transform: rotate(360deg); } }
+        .message { padding: 12px 15px; border-radius: 8px; margin-top: 15px; display: flex; align-items: center; }
+        .message i { margin-right: 10px; }
+        .error { background-color: rgba(231,76,60,0.1); color: var(--error-color); border: 1px solid rgba(231,76,60,0.3); }
+        .warning { background-color: rgba(243,156,18,0.1); color: var(--warning-color); border: 1px solid rgba(243,156,18,0.3); }
+        .info { background-color: rgba(74,107,223,0.08); color: var(--primary-color); border: 1px solid rgba(74,107,223,0.25); }
 
-        @keyframes spinner {
-            to { transform: rotate(360deg); }
+        /* --- progresso (OCR / leitura) --- */
+        #statusBox { margin-top: 15px; display: none; }
+        .barra { height: 8px; background: var(--border-color); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+        .barra > div { height: 100%; width: 0%; background: var(--primary-color); transition: width 0.25s; }
+        #statusTexto { font-size: 0.9rem; color: #555; }
+
+        /* --- resultados --- */
+        .resumo-busca {
+            font-size: 0.9rem; color: #555; background: #f1f3f5;
+            padding: 10px 14px; border-radius: 8px; margin-bottom: 18px;
         }
-
-        .message {
-            padding: 12px 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            display: flex;
-            align-items: center;
-        }
-
-        .message i {
-            margin-right: 10px;
-        }
-
-        .error {
-            background-color: rgba(231, 76, 60, 0.1);
-            color: var(--error-color);
-            border: 1px solid rgba(231, 76, 60, 0.3);
-        }
-
-        .warning {
-            background-color: rgba(243, 156, 18, 0.1);
-            color: var(--warning-color);
-            border: 1px solid rgba(243, 156, 18, 0.3);
-        }
-
-        .results {
-            margin-top: 20px;
-        }
-
         .result-item {
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 15px;
-            border-left: 4px solid var(--secondary-color);
+            background-color: #fbfcfd; border-radius: 8px; padding: 18px 20px;
+            margin-bottom: 15px; border-left: 5px solid var(--border-color);
         }
-
-        .result-item h3 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
+        .result-item.ALTA  { border-left-color: var(--error-color); }
+        .result-item.MEDIA { border-left-color: var(--warning-color); }
+        .result-item.BAIXA { border-left-color: #adb5bd; }
+        .result-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .result-head h3 { color: var(--text-color); font-size: 1.15rem; }
+        .selo {
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.4px;
+            padding: 3px 9px; border-radius: 20px; text-transform: uppercase;
         }
-
-        .result-item ul {
-            padding-left: 20px;
+        .selo.ALTA  { background: rgba(231,76,60,0.15);  color: #c0392b; }
+        .selo.MEDIA { background: rgba(243,156,18,0.18); color: #b9770e; }
+        .selo.BAIXA { background: #e9ecef; color: #6c757d; }
+        .chips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip {
+            font-size: 0.82rem; padding: 4px 11px; border-radius: 20px;
+            background: rgba(74,107,223,0.1); color: var(--primary-hover); font-weight: 500;
         }
-
-        .result-item li {
-            margin-bottom: 5px;
+        .chip.ORIENTACAO { background: rgba(155,89,182,0.13); color: #7d3c98; }
+        .chip.BANCA      { background: rgba(230,126,34,0.13); color: #ba5a11; }
+        .chip.PROJETO    { background: rgba(26,188,156,0.15); color: #148f77; }
+        .chip.FORMACAO   { background: rgba(52,73,94,0.12);   color: #2c3e50; }
+        .grafias { margin-top: 10px; font-size: 0.87rem; color: #555; }
+        .grafias code {
+            background: #eef1f5; padding: 2px 6px; border-radius: 4px;
+            font-family: monospace; margin-right: 6px; display: inline-block; margin-bottom: 4px;
         }
-
-        .no-results {
-            text-align: center;
-            padding: 30px;
-            color: #666;
+        .detalhes { margin-top: 12px; }
+        .detalhes > ul { list-style: none; margin-top: 10px; }
+        .detalhes li {
+            padding: 9px 12px; border-left: 3px solid var(--border-color);
+            background: #fff; margin-bottom: 7px; border-radius: 0 6px 6px 0; font-size: 0.9rem;
         }
-
-        .no-results i {
-            font-size: 3rem;
-            color: #ccc;
-            margin-bottom: 15px;
-        }
-
+        .detalhes li b { color: var(--primary-hover); }
+        .detalhes li span { display: block; color: #777; font-size: 0.82rem; margin-top: 3px; }
+        .no-results { text-align: center; padding: 30px; color: #666; }
+        .no-results i { font-size: 3rem; color: #ccc; margin-bottom: 15px; }
+        .rodape-aviso { font-size: 0.85rem; color: #666; margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 14px; }
         @media (max-width: 768px) {
-            .header h1 {
-                font-size: 2rem;
-            }
-            
-            .section {
-                padding: 20px;
-            }
+            .header h1 { font-size: 2rem; }
+            .section { padding: 20px; }
         }
     </style>
 </head>
 <body>
     <div class="header">
         <h1><i class="fas fa-search"></i> Buscador de Conflitos de Interesse</h1>
-        <p>Versão 3.0 - 13/08/2025</p>
-        <p>Copyright © 2025 Rodrigo A. S. Pereira (Faculdade de Filosofia, Ciências e Letras de Ribeirão Preto, USP)</p>
+        <p>Versão 4.0 - 28/07/2026</p>
+        <p>© 2026 Rodrigo Pereira (Faculdade de Filosofia, Ciências e Letras de Ribeirão Preto, USP)</p>
         <p>Licenciado sob a GNU GPL v3.0</p>
         <p><i class="fas fa-envelope"></i> raspereira@usp.br</p>
-        <p style="margin-top: 10px;">Este programa realiza a comparação entre uma lista de nomes e nomes extraídos de colaborações acadêmicas.</p>
+        <p style="margin-top: 10px;">Localiza candidatos citados em um <strong>currículo Lattes</strong>, identificando que tipo de vínculo mantêm com o titular (coautoria, orientação, banca ou projeto) e candidatos incluídos na lista de <strong>autores de artigos</strong> (em geral artigos com muitos autores).</p>
         <p style="margin-top: 10px;">Confira sempre o resultado. Este aplicativo pode cometer erros ou detectar homônimos.</p>
     </div>
 
     <div class="section">
         <h2 class="section-title"><i class="fas fa-users"></i> Nomes para Comparação</h2>
         <div class="form-group">
-            <label for="candidatesInput">Insira os nomes completos dos candidatos (separados por vírgula):</label>
+            <label for="candidatesInput">Nomes completos dos candidatos (separados por vírgula):</label>
             <textarea id="candidatesInput" placeholder="Ex: Maria Silva Oliveira, José Carlos Pereira" rows="3"></textarea>
         </div>
-        
         <div class="form-group">
-            <label>Nível de precisão na comparação:</label>
-            <div class="slider-container">
-                <input type="range" id="precisionSlider" class="slider" min="50" max="100" value="90">
-                <span id="precisionValue" class="slider-value">90%</span>
-            </div>
-            <p class="help-text">Limiares mais elevados tornam a busca mais precisa. Limiares abaixo de 85% aumentam o risco de falsos positivos.</p>
+            <label for="confiancaSelect">Nível mínimo de confiança:</label>
+            <select id="confiancaSelect">
+                <option value="ALTA">Alta — dois ou mais nomes por extenso coincidem</option>
+                <option value="MEDIA" selected>Média — inclui grafias abreviadas (recomendado)</option>
+                <option value="BAIXA">Baixa — inclui coincidências fracas (mais falsos positivos)</option>
+            </select>
+            <p class="help-text">A confiança depende de quantas partes do nome coincidem <em>por extenso</em>. Grafias como <code>SILVA, M.</code> são compatíveis com muitas pessoas e recebem confiança menor.</p>
         </div>
     </div>
 
@@ -417,7 +217,7 @@
                 <label for="doiOption">Comparar à lista de autores de uma publicação</label>
             </div>
         </div>
-        
+
         <div id="pdfSection">
             <div class="collapsible">
                 <div class="collapsible-header">
@@ -425,16 +225,16 @@
                     <i class="fas fa-chevron-down"></i>
                 </div>
                 <div class="collapsible-content">
-                    <ol>
+                    <ol style="padding-left:20px">
                         <li>Acesse o currículo Lattes da pessoa no site do CNPq</li>
                         <li>Role a tela até o final do currículo</li>
                         <li>Clique no botão azul 'Imprimir Currículo'</li>
                         <li>Na tela de impressão, escolha 'Salvar como PDF'</li>
                         <li>Faça upload do PDF neste aplicativo</li>
                     </ol>
+                    <p class="help-text" style="margin-top:10px">Se o PDF tiver sido digitalizado (texto em forma de imagem), o aplicativo detecta automaticamente e aplica reconhecimento óptico de caracteres em português. Esse processo é lento e menos preciso — prefira sempre o PDF gerado pelo próprio Lattes.</p>
                 </div>
             </div>
-            
             <div class="file-upload" id="fileUpload">
                 <i class="fas fa-cloud-upload-alt"></i>
                 <p>Arraste e solte o arquivo PDF aqui</p>
@@ -442,545 +242,918 @@
                 <input type="file" id="pdfFile" accept=".pdf" style="display: none;">
             </div>
         </div>
-        
+
         <div id="doiSection" style="display: none;">
             <div class="form-group">
-                <label for="doiInput">Insira o DOI da publicação:</label>
+                <label for="doiInput">DOI da publicação:</label>
                 <input type="text" id="doiInput" placeholder="ex: 10.1234/abc.2021.11.002">
             </div>
+            <div class="form-group">
+                <label for="emailInput">Seu e-mail (opcional, mas recomendado):</label>
+                <input type="text" id="emailInput" placeholder="seu.email@instituicao.br">
+                <p class="help-text">A Crossref, que fornece os dados do DOI, é gratuita e não exige cadastro, mas pede que cada consulta identifique quem a fez. Consultas identificadas são atendidas por um conjunto de servidores reservado (o <em>polite pool</em>), mais estável e com limites de uso mais folgados. O endereço é enviado apenas à Crossref e, conforme a política deles, usado somente para contato em caso de problema técnico. Sem o e-mail a busca continua funcionando, porém sem prioridade.</p>
+            </div>
         </div>
-        
+
         <button id="compareButton" class="btn" disabled>
             <i class="fas fa-search"></i> Comparar Nomes
         </button>
-        
+
+        <div id="statusBox">
+            <div id="statusTexto"></div>
+            <div class="barra"><div id="statusBarra"></div></div>
+        </div>
         <div id="errorMessage" class="message error" style="display: none;"></div>
         <div id="warningMessage" class="message warning" style="display: none;"></div>
+        <div id="infoMessage" class="message info" style="display: none;"></div>
     </div>
 
-    <div id="resultsSection" class="section results" style="display: none;">
+    <div id="resultsSection" class="section" style="display: none;">
         <h2 class="section-title"><i class="fas fa-clipboard-list"></i> Resultados da Busca</h2>
+        <div id="resumoBusca" class="resumo-busca"></div>
         <div id="resultsContainer"></div>
+        <p class="rodape-aviso"><i class="fas fa-triangle-exclamation"></i> Este resultado é um <strong>indício</strong>, não uma decisão. Confira cada ocorrência no currículo original antes de declarar impedimento — nomes homônimos são indistinguíveis por qualquer método automático.</p>
     </div>
 
-    <script>
-        // Configurar PDF.js
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-        
-        // Elementos da interface
-        const candidatesInput = document.getElementById('candidatesInput');
-        const precisionSlider = document.getElementById('precisionSlider');
-        const precisionValue = document.getElementById('precisionValue');
-        const comparisonMethod = document.getElementsByName('comparisonMethod');
-        const pdfSection = document.getElementById('pdfSection');
-        const doiSection = document.getElementById('doiSection');
-        const pdfFile = document.getElementById('pdfFile');
-        const doiInput = document.getElementById('doiInput');
-        const compareButton = document.getElementById('compareButton');
-        const resultsSection = document.getElementById('resultsSection');
-        const resultsContainer = document.getElementById('resultsContainer');
-        const errorMessage = document.getElementById('errorMessage');
-        const warningMessage = document.getElementById('warningMessage');
-        const fileUpload = document.getElementById('fileUpload');
-        const radioOptions = document.querySelectorAll('.radio-option');
-        const collapsibleHeaders = document.querySelectorAll('.collapsible-header');
-        
-        // Atualizar valor do slider
-        precisionSlider.addEventListener('input', () => {
-            precisionValue.textContent = precisionSlider.value + '%';
+<script>
+/* ============================================================================
+ * MÓDULO 1 — PARSER DE NÍVEL 1
+ * Segmenta o currículo usando os cabeçalhos gerados pelo sistema Lattes
+ * (vocabulário fechado) como âncoras, e rotula cada bloco com o tipo de
+ * vínculo que um nome ali encontrado teria com o titular.
+ * ========================================================================= */
+(function (raiz) {
+  'use strict';
+  var VINCULO = {
+    COAUTORIA:'COAUTORIA', ORIENTACAO:'ORIENTACAO', BANCA:'BANCA',
+    PROJETO:'PROJETO', FORMACAO:'FORMACAO', NENHUM:'NENHUM'
+  };
+  var SECOES = [
+    { nome:'Identificação', vinculo:VINCULO.NENHUM },
+    { nome:'Endereço', vinculo:VINCULO.NENHUM },
+    { nome:'Formação acadêmica/titulação', vinculo:VINCULO.FORMACAO, detalhe:'orientador(a) do titular' },
+    { nome:'Pós-doutorado', vinculo:VINCULO.FORMACAO },
+    { nome:'Pós-doutorado e Livre-docência', vinculo:VINCULO.FORMACAO },
+    { nome:'Formação Complementar', vinculo:VINCULO.NENHUM },
+    { nome:'Atuação Profissional', vinculo:VINCULO.NENHUM },
+    { nome:'Linhas de pesquisa', vinculo:VINCULO.NENHUM },
+    { nome:'Projetos de pesquisa', vinculo:VINCULO.PROJETO },
+    { nome:'Projeto de pesquisa', vinculo:VINCULO.PROJETO },
+    { nome:'Projetos de extensão', vinculo:VINCULO.PROJETO },
+    { nome:'Projeto de extensão', vinculo:VINCULO.PROJETO },
+    { nome:'Projetos de desenvolvimento', vinculo:VINCULO.PROJETO },
+    { nome:'Projeto de desenvolvimento', vinculo:VINCULO.PROJETO },
+    { nome:'Outros Projetos', vinculo:VINCULO.PROJETO },
+    { nome:'Membro de corpo editorial', vinculo:VINCULO.NENHUM },
+    { nome:'Membro de comitê de assessoramento', vinculo:VINCULO.NENHUM },
+    { nome:'Revisor de periódico', vinculo:VINCULO.NENHUM },
+    { nome:'Revisor de projeto de fomento', vinculo:VINCULO.NENHUM },
+    { nome:'Áreas de atuação', vinculo:VINCULO.NENHUM },
+    { nome:'Idiomas', vinculo:VINCULO.NENHUM },
+    { nome:'Prêmios e títulos', vinculo:VINCULO.NENHUM },
+    { nome:'Produções', vinculo:VINCULO.NENHUM },
+    { nome:'Produção bibliográfica', vinculo:VINCULO.NENHUM },
+    { nome:'Citações', vinculo:VINCULO.NENHUM },
+    { nome:'Artigos completos publicados em periódicos', vinculo:VINCULO.COAUTORIA, detalhe:'artigo em periódico' },
+    { nome:'Artigos aceitos para publicação', vinculo:VINCULO.COAUTORIA, detalhe:'artigo aceito' },
+    { nome:'Livros publicados/organizados ou edições', vinculo:VINCULO.COAUTORIA, detalhe:'livro' },
+    { nome:'Capítulos de livros publicados', vinculo:VINCULO.COAUTORIA, detalhe:'capítulo de livro' },
+    { nome:'Textos em jornais de notícias/revistas', vinculo:VINCULO.COAUTORIA, detalhe:'texto em jornal/revista' },
+    { nome:'Trabalhos completos publicados em anais de congressos', vinculo:VINCULO.COAUTORIA, detalhe:'trabalho em anais' },
+    { nome:'Resumos expandidos publicados em anais de congressos', vinculo:VINCULO.COAUTORIA, detalhe:'resumo expandido' },
+    { nome:'Resumos publicados em anais de congressos', vinculo:VINCULO.COAUTORIA, detalhe:'resumo em anais' },
+    { nome:'Apresentações de Trabalho', vinculo:VINCULO.COAUTORIA, detalhe:'apresentação de trabalho' },
+    { nome:'Outras produções bibliográficas', vinculo:VINCULO.COAUTORIA, detalhe:'outra produção bibliográfica' },
+    { nome:'Produção técnica', vinculo:VINCULO.NENHUM },
+    { nome:'Assessoria e consultoria', vinculo:VINCULO.COAUTORIA, detalhe:'assessoria/consultoria' },
+    { nome:'Programas de computador sem registro', vinculo:VINCULO.COAUTORIA, detalhe:'programa de computador' },
+    { nome:'Produtos tecnológicos', vinculo:VINCULO.COAUTORIA, detalhe:'produto tecnológico' },
+    { nome:'Processos ou técnicas', vinculo:VINCULO.COAUTORIA, detalhe:'processo/técnica' },
+    { nome:'Entrevistas, mesas redondas, programas e comentários na mídia', vinculo:VINCULO.COAUTORIA, detalhe:'entrevista/mídia' },
+    { nome:'Redes sociais, websites e blogs', vinculo:VINCULO.COAUTORIA, detalhe:'mídia digital' },
+    { nome:'Cursos de curta duração ministrados', vinculo:VINCULO.COAUTORIA, detalhe:'curso de curta duração' },
+    { nome:'Curso de curta duração ministrado', vinculo:VINCULO.COAUTORIA, detalhe:'curso de curta duração' },
+    { nome:'Desenvolvimento de material didático ou instrucional', vinculo:VINCULO.COAUTORIA, detalhe:'material didático' },
+    { nome:'Editoração', vinculo:VINCULO.COAUTORIA, detalhe:'editoração' },
+    { nome:'Relatório de pesquisa', vinculo:VINCULO.COAUTORIA, detalhe:'relatório de pesquisa' },
+    { nome:'Cartas, mapas ou similares', vinculo:VINCULO.COAUTORIA, detalhe:'carta/mapa' },
+    { nome:'Maquete', vinculo:VINCULO.COAUTORIA, detalhe:'maquete' },
+    { nome:'Livros e capítulos', vinculo:VINCULO.COAUTORIA, detalhe:'livro/capítulo' },
+    { nome:'Artigos', vinculo:VINCULO.NENHUM },
+    { nome:'Patentes e registros', vinculo:VINCULO.COAUTORIA, detalhe:'patente/registro' },
+    { nome:'Trabalhos técnicos', vinculo:VINCULO.COAUTORIA, detalhe:'trabalho técnico' },
+    { nome:'Demais tipos de produção técnica', vinculo:VINCULO.COAUTORIA, detalhe:'produção técnica' },
+    { nome:'Produção artística/cultural', vinculo:VINCULO.COAUTORIA, detalhe:'produção artística' },
+    { nome:'Bancas', vinculo:VINCULO.NENHUM },
+    { nome:'Participação em bancas de trabalhos de conclusão', vinculo:VINCULO.BANCA, detalhe:'banca de trabalho de conclusão' },
+    { nome:'Participação em bancas de comissões julgadoras', vinculo:VINCULO.BANCA, detalhe:'banca de comissão julgadora' },
+    { nome:'Eventos', vinculo:VINCULO.NENHUM },
+    { nome:'Participação em eventos, congressos, exposições e feiras', vinculo:VINCULO.NENHUM },
+    { nome:'Organização de eventos, congressos, exposições e feiras', vinculo:VINCULO.COAUTORIA, detalhe:'organização de evento' },
+    { nome:'Orientações', vinculo:VINCULO.NENHUM },
+    { nome:'Orientações e supervisões em andamento', vinculo:VINCULO.ORIENTACAO, detalhe:'em andamento' },
+    { nome:'Orientações e supervisões concluídas', vinculo:VINCULO.ORIENTACAO, detalhe:'concluída' },
+    { nome:'Inovação', vinculo:VINCULO.NENHUM, zonaFinal:true },
+    { nome:'Educação e Popularização de C & T', vinculo:VINCULO.NENHUM, zonaFinal:true },
+    { nome:'Outras informações relevantes', vinculo:VINCULO.NENHUM }
+  ];
+  var SUBSECOES = {
+    'Atuação Profissional': ['Vínculo institucional','Atividades','Outras','Outras informações'],
+    'Produção bibliográfica': ['Outras'],
+    'Produção artística/cultural': ['Música','Musica','Artes Cênicas','Artes Visuais','Arquitetura','Demais trabalhos','Outras'],
+    'Patentes e registros': ['Patente','Programa de computador registrado','Cultivar protegida','Cultivar registrada','Desenho industrial','Marca','Topografia de circuito integrado'],
+    'Participação em bancas de trabalhos de conclusão': ['Mestrado','Teses de doutorado','Doutorado','Exames de qualificação','Qualificações de Doutorado','Qualificações de Mestrado','Monografias de cursos de aperfeiçoamento/especialização','Trabalhos de conclusão de curso de graduação','Outros tipos'],
+    'Participação em bancas de comissões julgadoras': ['Professor titular','Concurso público','Livre docência','Avaliação de cursos','Outras participações'],
+    'Orientações e supervisões em andamento': ['Dissertação de mestrado','Tese de doutorado','Iniciação científica','Supervisão de pós-doutorado','Trabalho de conclusão de curso de graduação','Monografia de conclusão de curso de aperfeiçoamento/especialização','Orientações de outra natureza'],
+    'Orientações e supervisões concluídas': ['Dissertação de mestrado','Tese de doutorado','Iniciação científica','Supervisão de pós-doutorado','Trabalho de conclusão de curso de graduação','Monografia de conclusão de curso de aperfeiçoamento/especialização','Orientações de outra natureza']
+  };
+  var GRAU = {
+    'Dissertação de mestrado':'mestrado','Tese de doutorado':'doutorado','Teses de doutorado':'doutorado',
+    'Mestrado':'mestrado','Doutorado':'doutorado','Iniciação científica':'iniciação científica',
+    'Supervisão de pós-doutorado':'pós-doutorado','Trabalho de conclusão de curso de graduação':'graduação',
+    'Trabalhos de conclusão de curso de graduação':'graduação','Qualificações de Doutorado':'qualificação de doutorado',
+    'Qualificações de Mestrado':'qualificação de mestrado','Concurso público':'concurso público',
+    'Livre docência':'livre-docência','Professor titular':'professor titular'
+  };
+
+  function chave(s){
+    return String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^\w\s&/]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+  }
+  var MAPA_SECOES = {};
+  SECOES.forEach(function(s){ var k=chave(s.nome); if(!MAPA_SECOES[k]) MAPA_SECOES[k]=s; });
+  var MAPA_SUBS = {};
+  Object.keys(SUBSECOES).forEach(function(pai){
+    MAPA_SUBS[pai]={}; SUBSECOES[pai].forEach(function(s){ MAPA_SUBS[pai][chave(s)]=s; });
+  });
+  var MAX_CAB = 60;
+
+  function linhasDoTexto(t){
+    return String(t).split(/\r?\n/).map(function(l){ return l.replace(/\s+/g,' ').trim(); });
+  }
+
+  /* Extrai linhas do PDF preservando a estrutura visual: agrupa os itens do
+     pdf.js pela coordenada vertical em vez de concatená-los. Sem isso, os
+     cabeçalhos deixam de existir como âncoras. */
+  function linhasDoPDFPagina(conteudo, tol){
+    tol = tol || 2;
+    var porY = [], linhas = [];
+    conteudo.items.forEach(function(item){
+      if(!item.str || !item.str.trim()) return;
+      var y=item.transform[5], x=item.transform[4], alvo=null;
+      for(var i=0;i<porY.length;i++){ if(Math.abs(porY[i].y-y)<=tol){ alvo=porY[i]; break; } }
+      if(!alvo){ alvo={y:y,itens:[]}; porY.push(alvo); }
+      alvo.itens.push({x:x,str:item.str});
+    });
+    porY.sort(function(a,b){ return b.y-a.y; });
+    porY.forEach(function(l){
+      l.itens.sort(function(a,b){ return a.x-b.x; });
+      linhas.push(l.itens.map(function(i){return i.str;}).join(' ').replace(/\s+/g,' ').trim());
+    });
+    return linhas;
+  }
+
+  function ehSecao(linhas,i){
+    var l=linhas[i]; if(!l||l.length>MAX_CAB) return null;
+    var s=MAPA_SECOES[chave(l)]; if(s) return {secao:s,consumidas:1};
+    var p=linhas[i+1];
+    if(p && (l.length+p.length)<=MAX_CAB){
+      s=MAPA_SECOES[chave(l+' '+p)]; if(s) return {secao:s,consumidas:2};
+    }
+    return null;
+  }
+  function ehSubsecao(linhas,i,pai){
+    var mapa=MAPA_SUBS[pai]; if(!mapa) return null;
+    var l=linhas[i]; if(!l||l.length>MAX_CAB) return null;
+    var sub=mapa[chave(l)]; if(sub) return {sub:sub,consumidas:1};
+    var p=linhas[i+1];
+    if(p && (l.length+p.length)<=MAX_CAB){
+      sub=mapa[chave(l+' '+p)]; if(sub) return {sub:sub,consumidas:2};
+    }
+    return null;
+  }
+
+  function segmentar(entrada){
+    var linhas = Array.isArray(entrada) ? entrada : linhasDoTexto(entrada);
+    var blocos=[], atual=null, zona=false;
+    function abrir(secao,sub,inicio){
+      atual={ secao:secao.nome, subsecao:sub||null, vinculo:secao.vinculo,
+              detalhe:secao.detalhe||null, grau:(sub&&GRAU[sub])?GRAU[sub]:null,
+              relevante:secao.vinculo!==VINCULO.NENHUM, duplicata:zona,
+              linhaInicio:inicio, linhas:[] };
+      blocos.push(atual);
+    }
+    abrir({nome:'(preâmbulo)',vinculo:VINCULO.NENHUM},null,0);
+    for(var i=0;i<linhas.length;i++){
+      var cab=ehSecao(linhas,i);
+      if(cab){ if(cab.secao.zonaFinal) zona=true; abrir(cab.secao,null,i); i+=cab.consumidas-1; continue; }
+      var sub=atual?ehSubsecao(linhas,i,atual.secao):null;
+      if(sub){
+        var sa=MAPA_SECOES[chave(atual.secao)]||{nome:atual.secao,vinculo:atual.vinculo,detalhe:atual.detalhe};
+        abrir(sa,sub.sub,i); i+=sub.consumidas-1; continue;
+      }
+      if(linhas[i]) atual.linhas.push(linhas[i]);
+    }
+    var cheios = blocos.filter(function(b){return b.linhas.length>0;})
+                       .map(function(b){ b.texto=b.linhas.join('\n'); return b; });
+    return confirmarDuplicatas(cheios);
+  }
+
+  /* As seções finais em geral RE-LISTAM itens já apresentados, mas nem sempre.
+     Confere a repetição de fato em vez de confiar na posição. */
+  function confirmarDuplicatas(blocos){
+    function assinatura(t){
+      return String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+        .replace(/[^a-z0-9]/gi,'').toLowerCase().slice(0,90);
+    }
+    var anteriores={};
+    blocos.forEach(function(b){
+      if(b.duplicata) return;
+      dividirEntradas(b).forEach(function(e){
+        var a=assinatura(e.texto); if(a.length>30) anteriores[a]=1;
+      });
+    });
+    blocos.forEach(function(b){
+      if(!b.duplicata) return;
+      var ent=dividirEntradas(b); if(!ent.length) return;
+      var rep=0;
+      ent.forEach(function(e){ if(anteriores[assinatura(e.texto)]) rep++; });
+      b.duplicata = (rep/ent.length)>=0.5;
+      b.repeticao = rep+'/'+ent.length;
+    });
+    return blocos;
+  }
+
+  function blocosRelevantes(blocos,op){
+    op=op||{};
+    return blocos.filter(function(b){
+      return b.relevante && (op.incluirDuplicatas || !b.duplicata);
+    });
+  }
+
+  function dividirEntradas(bloco){
+    var entradas=[], buffer=[], numero=/^\d{1,4}\s*\.?$/;
+    bloco.linhas.forEach(function(l){
+      if(numero.test(l)){
+        if(buffer.length) entradas.push(buffer.join(' ').replace(/\s+/g,' ').trim());
+        buffer=[];
+      } else buffer.push(l);
+    });
+    if(buffer.length) entradas.push(buffer.join(' ').replace(/\s+/g,' ').trim());
+    return entradas.filter(Boolean).map(function(t){
+      return { texto:t, secao:bloco.secao, subsecao:bloco.subsecao, vinculo:bloco.vinculo,
+               detalhe:bloco.detalhe, grau:bloco.grau, duplicata:bloco.duplicata };
+    });
+  }
+
+  function descreverVinculo(b){
+    switch(b.vinculo){
+      case VINCULO.COAUTORIA:  return 'Coautoria — '+(b.detalhe||'produção');
+      case VINCULO.ORIENTACAO: return 'Orientação de '+(b.grau||'pós-graduação')+' ('+(b.detalhe||'')+')';
+      case VINCULO.BANCA:      return 'Banca examinadora — '+(b.grau||b.detalhe||'');
+      case VINCULO.PROJETO:    return 'Projeto — '+b.secao;
+      case VINCULO.FORMACAO:   return 'Orientou o titular — '+b.secao;
+      default: return b.secao;
+    }
+  }
+
+  raiz.LattesParser = {
+    VINCULO:VINCULO, SECOES:SECOES, SUBSECOES:SUBSECOES,
+    linhasDoTexto:linhasDoTexto, linhasDoPDFPagina:linhasDoPDFPagina,
+    segmentar:segmentar, blocosRelevantes:blocosRelevantes,
+    dividirEntradas:dividirEntradas, descreverVinculo:descreverVinculo
+  };
+})(window);
+
+/* ============================================================================
+ * MÓDULO 2 — EXTRAÇÃO DE NOMES E CASAMENTO ESTRUTURAL
+ * Cada seção tem sua regra de leitura própria. A comparação é feita por
+ * CONJUNTO DE TOKENS, o que absorve inversão de ordem, abreviatura de prenomes
+ * e migração de sobrenome composto sem gerar variantes.
+ * ========================================================================= */
+(function (raiz) {
+  'use strict';
+  var PARTICULAS = {DA:1,DE:1,DO:1,DAS:1,DOS:1,E:1,DI:1,DEL:1,DELLA:1,VAN:1,VON:1,
+                    DER:1,LA:1,LE:1,Y:1,JR:1,JUNIOR:1,FILHO:1,NETO:1,SOBRINHO:1,SEGUNDO:1};
+  var NAO_NOME = /\b(UNIVERSIDADE|FACULDADE|INSTITUTO|DEPARTAMENTO|FUNDACAO|CONSELHO|PROGRAMA|CENTRO|ESCOLA|MUSEU|EDITORA|SOCIEDADE|CONGRESSO|SIMPOSIO|REUNIAO|ANAIS|REVISTA|JOURNAL|PRESS|BRASIL|BRAZIL|ET\s*AL|ORG|COORDENACAO|APERFEICOAMENTO|PESSOAL|NIVEL|SUPERIOR|AMPARO|PESQUISA|ESTADO|CIENTIFICO|TECNOLOGICO|DESENVOLVIMENTO|NACIONAL)\b/;
+
+  function tokenizar(nome){
+    return String(nome).normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^A-Za-z\s]/g,' ').toUpperCase().split(/\s+/)
+      .filter(function(t){ return t && !PARTICULAS[t]; });
+  }
+  function pareceNome(s){
+    if(!s) return false;
+    var b=String(s).trim();
+    if(b.length<4 || b.length>70) return false;
+    if(/\d/.test(b)) return false;
+    if(NAO_NOME.test(b.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toUpperCase())) return false;
+    var t=tokenizar(b);
+    if(t.length<2) return false;
+    for(var i=0;i<t.length;i++) if(t[i].length>1) return true;
+    return false;
+  }
+  function limparEntrada(t){ return String(t).replace(/^[^A-Za-zÀ-ÿ]+/,'').replace(/\s+/g,' ').trim(); }
+  function dividirPessoas(bloco,sep){
+    return String(bloco).split(sep||/\s*;\s*/)
+      .map(function(p){ return p.replace(/\s*\.\s*$/,'').trim(); }).filter(Boolean);
+  }
+
+  /* COAUTORIA: "SOBRENOME, Prenomes ; SOBRENOME, Prenomes . Título..."
+     A lista termina no primeiro " . "; as iniciais usam "R." sem espaço antes
+     do ponto, então esse delimitador é seguro. O corte abaixo só entra em ação
+     se o delimitador falhar; precisa ser generoso, pois há publicações com
+     centenas de autores. */
+  function autoresDeProducao(texto){
+    var t=limparEntrada(texto), bloco=t.split(/\s\.\s/)[0];
+    if(bloco.length>20000) bloco=bloco.slice(0,20000);
+    return dividirPessoas(bloco).filter(pareceNome).map(function(n){
+      return {nome:n, papel:'coautor(a)'};
+    });
+  }
+  function nomesDeOrientacao(texto){
+    var t=limparEntrada(texto), out=[];
+    var m=t.match(/^([A-Za-zÀ-ÿ][^.]{3,68}?)\.\s/);
+    if(m && pareceNome(m[1])) out.push({nome:m[1].trim(), papel:'orientando(a)'});
+    var re=/\b(Co-?orientador(?:a)?|Orientador(?:a)?)\s*:\s*([^.;]{4,68})/gi, r;
+    while((r=re.exec(t))!==null){
+      if(pareceNome(r[2])) out.push({nome:r[2].trim(), papel:/^co/i.test(r[1])?'coorientador(a)':'orientador(a)'});
+    }
+    return out;
+  }
+  function nomesDeBanca(texto){
+    var t=limparEntrada(texto), out=[];
+    var m=t.match(/^(.*?)\.{1,2}\s*Participação em banca de\s+([^.]{4,80})\./i);
+    if(m){
+      dividirPessoas(m[1]).filter(pareceNome).forEach(function(n){
+        out.push({nome:n, papel:'membro da mesma banca'});
+      });
+      if(pareceNome(m[2])) out.push({nome:m[2].trim(), papel:'examinando(a)'});
+      return out;
+    }
+    return autoresDeProducao(t).map(function(r){ return {nome:r.nome, papel:'membro da mesma banca'}; });
+  }
+  function nomesDeProjeto(texto){
+    var t=limparEntrada(texto), out=[];
+    var mi=t.match(/Integrantes\s*:\s*(.+?)(?:\.\s|Financiador|$)/i);
+    if(mi){
+      dividirPessoas(mi[1],/\s\/\s/).forEach(function(p){
+        var mp=p.match(/^(.+?)\s*-\s*(Coordenador|Integrante)/i);
+        var nome=mp?mp[1]:p;
+        if(pareceNome(nome)) out.push({nome:nome.trim(),
+          papel:(mp&&/coordenador/i.test(mp[2]))?'coordenador(a) do projeto':'integrante do projeto'});
+      });
+    }
+    var mc=t.match(/certificado pelo\(a\)\s+coordenador\(a\)\s+([^.]{4,68}?)\s+em\s/i);
+    if(mc && pareceNome(mc[1])) out.push({nome:mc[1].trim(), papel:'coordenador(a) do projeto'});
+    return out;
+  }
+  function nomesDeFormacao(texto){
+    var t=limparEntrada(texto), out=[];
+    var re=/\b(Co-?orientador(?:a)?|Orientador(?:a)?)\s*:\s*([^.;]{4,68})/gi, r;
+    while((r=re.exec(t))!==null){
+      if(pareceNome(r[2])) out.push({nome:r[2].trim(), papel:'orientou o titular'});
+    }
+    return out;
+  }
+  function extrairNomes(e){
+    /* Quando a fonte já é estruturada (lista de autores da Crossref), os nomes
+       vêm prontos e NÃO devem passar pelos extratores de texto — serializar e
+       reanalisar só introduziria os limites do parser de Lattes. */
+    if(e.nomes) return e.nomes;
+    switch(e.vinculo){
+      case 'COAUTORIA':  return autoresDeProducao(e.texto);
+      case 'ORIENTACAO': return nomesDeOrientacao(e.texto);
+      case 'BANCA':      return nomesDeBanca(e.texto);
+      case 'PROJETO':    return nomesDeProjeto(e.texto);
+      case 'FORMACAO':   return nomesDeFormacao(e.texto);
+      default: return [];
+    }
+  }
+
+  /* Grafias do próprio titular, para excluí-lo dos resultados. */
+  function nomesDoTitular(linhas){
+    var arr = Array.isArray(linhas) ? linhas : String(linhas).split(/\r?\n/), out=[];
+    for(var i=0;i<arr.length;i++){
+      if(/^Nome em cita/i.test(arr[i].trim())){
+        var buf=[];
+        for(var j=i+1;j<Math.min(i+12,arr.length);j++){
+          var l=arr[j].trim();
+          if(/^(Lattes iD|Orcid iD|País de|Endereço|Nome$|bibliográficas)/i.test(l)){
+            if(/bibliogr/i.test(l)) continue;
+            break;
+          }
+          if(l) buf.push(l);
+        }
+        buf.join(' ').split(';').forEach(function(n){ if(pareceNome(n)) out.push(n.trim()); });
+        break;
+      }
+    }
+    return out;
+  }
+
+  function compativel(a,b){
+    if(a.length===1 && b.length===1) return a===b;
+    if(a.length===1) return b.charAt(0)===a;
+    if(b.length===1) return a.charAt(0)===b;
+    return a===b;
+  }
+  /* Atribuição injetiva que cobre todo o lado menor e maximiza pares
+     pleno-pleno. Programação dinâmica sobre máscara de bits: exata e trivial
+     para nomes (poucos tokens por lado). */
+  function melhorAtribuicao(menor,maior){
+    var n=menor.length, m=maior.length;
+    if(n===0||n>m||m>20) return -1;
+    var atual={0:0};
+    for(var i=0;i<n;i++){
+      var prox={}, vazio=true;
+      for(var k in atual){
+        var mask=+k, plenos=atual[k];
+        for(var j=0;j<m;j++){
+          if(mask & (1<<j)) continue;
+          if(!compativel(menor[i],maior[j])) continue;
+          var novo=mask|(1<<j);
+          var p=plenos+((menor[i].length>1 && maior[j].length>1)?1:0);
+          if(prox[novo]===undefined || prox[novo]<p){ prox[novo]=p; vazio=false; }
+        }
+      }
+      if(vazio) return -1;
+      atual=prox;
+    }
+    var melhor=-1;
+    for(var k2 in atual) if(atual[k2]>melhor) melhor=atual[k2];
+    return melhor;
+  }
+  function comparar(nomeA,nomeB){
+    var A=tokenizar(nomeA), B=tokenizar(nomeB);
+    var nulo={casa:false,plenos:0,tokens:0,confianca:null};
+    if(A.length<2||B.length<2) return nulo;
+    var menor=A.length<=B.length?A:B, maior=A.length<=B.length?B:A;
+    var plenos=melhorAtribuicao(menor,maior);
+    if(plenos<1) return nulo;
+    var conf = plenos>=2 ? 'ALTA' : (menor.length>=3 ? 'MEDIA' : 'BAIXA');
+    return {casa:true, plenos:plenos, tokens:menor.length, confianca:conf};
+  }
+
+  function buscar(candidatos,blocos,op){
+    op=op||{};
+    var ordem={BAIXA:0,MEDIA:1,ALTA:2};
+    var minimo=ordem[op.confiancaMinima||'BAIXA'];
+    var divide=op.dividirEntradas||function(b){ return [b]; };
+    var descreve=op.descreverVinculo||function(b){ return b.secao; };
+    var excluir=(op.excluir||[]);
+
+    var achados=[];
+    blocos.forEach(function(bloco){
+      divide(bloco).forEach(function(entrada){
+        extrairNomes(entrada).forEach(function(r){
+          achados.push({ nome:r.nome, papel:r.papel, vinculo:entrada.vinculo,
+                         rotulo:descreve(entrada), contexto:entrada.texto.slice(0,170),
+                         duplicata:!!entrada.duplicata });
         });
-        
-        // Alternar entre métodos de comparação
-        radioOptions.forEach(option => {
-            option.addEventListener('click', () => {
-                // Atualizar seleção visual
-                radioOptions.forEach(opt => opt.classList.remove('selected'));
-                option.classList.add('selected');
-                
-                // Atualizar input radio
-                const radioInput = option.querySelector('input[type="radio"]');
-                radioInput.checked = true;
-                
-                // Alternar seções
-                if (option.dataset.value === 'pdf') {
-                    pdfSection.style.display = 'block';
-                    doiSection.style.display = 'none';
-                } else {
-                    pdfSection.style.display = 'none';
-                    doiSection.style.display = 'block';
-                }
-                
-                checkButtonState();
-            });
+      });
+    });
+
+    var resultados=[];
+    candidatos.forEach(function(bruto){
+      var candidato=String(bruto).trim(); if(!candidato) return;
+      var porGrafia={};
+      achados.forEach(function(a){
+        for(var i=0;i<excluir.length;i++){
+          if(comparar(excluir[i],a.nome).confianca==='ALTA') return;
+        }
+        var c=comparar(candidato,a.nome);
+        if(!c.casa || ordem[c.confianca]<minimo) return;
+        var k=a.nome.toUpperCase().replace(/\s+/g,' ');
+        var reg=porGrafia[k]||{grafia:a.nome,confianca:c.confianca,plenos:c.plenos,ocorrencias:[]};
+        if(ordem[c.confianca]>ordem[reg.confianca]){ reg.confianca=c.confianca; reg.plenos=c.plenos; }
+        reg.ocorrencias.push({rotulo:a.rotulo,papel:a.papel,vinculo:a.vinculo,
+                              contexto:a.contexto,duplicata:a.duplicata});
+        porGrafia[k]=reg;
+      });
+      var grafias=[]; for(var g in porGrafia) grafias.push(porGrafia[g]);
+      if(!grafias.length) return;
+      grafias.sort(function(x,y){ return y.plenos-x.plenos; });
+      var porVinculo={}, total=0;
+      grafias.forEach(function(gr){
+        gr.ocorrencias.forEach(function(o){
+          if(o.duplicata) return;
+          porVinculo[o.vinculo]=(porVinculo[o.vinculo]||0)+1; total++;
         });
-        
-        // Alternar seções colapsáveis
-        collapsibleHeaders.forEach(header => {
-            header.addEventListener('click', () => {
-                const collapsible = header.parentElement;
-                collapsible.classList.toggle('active');
-            });
-        });
-        
-        // Upload de arquivo com drag and drop
-        fileUpload.addEventListener('click', () => {
-            pdfFile.click();
-        });
-        
-        fileUpload.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            fileUpload.classList.add('drag-over');
-        });
-        
-        fileUpload.addEventListener('dragleave', () => {
-            fileUpload.classList.remove('drag-over');
-        });
-        
-        fileUpload.addEventListener('drop', (e) => {
-            e.preventDefault();
-            fileUpload.classList.remove('drag-over');
-            
-            if (e.dataTransfer.files.length) {
-                pdfFile.files = e.dataTransfer.files;
-                updateFileUploadDisplay();
-                checkButtonState();
-            }
-        });
-        
-        pdfFile.addEventListener('change', updateFileUploadDisplay);
-        
-        function updateFileUploadDisplay() {
-            if (pdfFile.files.length > 0) {
-                const fileName = pdfFile.files[0].name;
-                fileUpload.innerHTML = `
-                    <i class="fas fa-file-pdf"></i>
-                    <p>${fileName}</p>
-                    <small>Clique para selecionar outro arquivo</small>
-                `;
-            } else {
-                fileUpload.innerHTML = `
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <p>Arraste e solte o arquivo PDF aqui</p>
-                    <small>ou clique para selecionar o arquivo</small>
-                `;
-            }
+      });
+      resultados.push({candidato:candidato, confianca:grafias[0].confianca,
+                       grafias:grafias, vinculos:porVinculo, totalOcorrencias:total});
+    });
+    return resultados;
+  }
+
+  raiz.LattesNomes = {
+    tokenizar:tokenizar, pareceNome:pareceNome, comparar:comparar,
+    extrairNomes:extrairNomes, nomesDoTitular:nomesDoTitular, buscar:buscar
+  };
+})(window);
+
+/* ============================================================================
+ * APLICAÇÃO
+ * ========================================================================= */
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+
+var candidatesInput = document.getElementById('candidatesInput');
+var confiancaSelect = document.getElementById('confiancaSelect');
+var pdfSection      = document.getElementById('pdfSection');
+var doiSection      = document.getElementById('doiSection');
+var pdfFile         = document.getElementById('pdfFile');
+var doiInput        = document.getElementById('doiInput');
+var emailInput      = document.getElementById('emailInput');
+var compareButton   = document.getElementById('compareButton');
+var resultsSection  = document.getElementById('resultsSection');
+var resultsContainer= document.getElementById('resultsContainer');
+var resumoBusca     = document.getElementById('resumoBusca');
+var errorMessage    = document.getElementById('errorMessage');
+var warningMessage  = document.getElementById('warningMessage');
+var infoMessage     = document.getElementById('infoMessage');
+var fileUpload      = document.getElementById('fileUpload');
+var statusBox       = document.getElementById('statusBox');
+var statusTexto     = document.getElementById('statusTexto');
+var statusBarra     = document.getElementById('statusBarra');
+
+/* O e-mail persiste entre sessões para o usuário não redigitar. */
+try { emailInput.value = localStorage.getItem('bci_email') || ''; } catch(e) {}
+emailInput.addEventListener('input', function(){
+  try { localStorage.setItem('bci_email', emailInput.value.trim()); } catch(e) {}
+});
+
+document.querySelectorAll('.radio-option').forEach(function(opt){
+  opt.addEventListener('click', function(){
+    document.querySelectorAll('.radio-option').forEach(function(o){ o.classList.remove('selected'); });
+    opt.classList.add('selected');
+    opt.querySelector('input[type="radio"]').checked = true;
+    pdfSection.style.display = opt.dataset.value==='pdf' ? 'block':'none';
+    doiSection.style.display = opt.dataset.value==='pdf' ? 'none':'block';
+    checkButtonState();
+  });
+});
+document.querySelectorAll('.collapsible-header').forEach(function(h){
+  h.addEventListener('click', function(){ h.parentElement.classList.toggle('active'); });
+});
+fileUpload.addEventListener('click', function(){ pdfFile.click(); });
+fileUpload.addEventListener('dragover', function(e){ e.preventDefault(); fileUpload.classList.add('drag-over'); });
+fileUpload.addEventListener('dragleave', function(){ fileUpload.classList.remove('drag-over'); });
+fileUpload.addEventListener('drop', function(e){
+  e.preventDefault(); fileUpload.classList.remove('drag-over');
+  if(e.dataTransfer.files.length){ pdfFile.files=e.dataTransfer.files; mostrarArquivo(); checkButtonState(); }
+});
+pdfFile.addEventListener('change', function(){ mostrarArquivo(); checkButtonState(); });
+
+function mostrarArquivo(){
+  fileUpload.innerHTML = pdfFile.files.length
+    ? '<i class="fas fa-file-pdf"></i><p>'+escapar(pdfFile.files[0].name)+'</p><small>Clique para selecionar outro arquivo</small>'
+    : '<i class="fas fa-cloud-upload-alt"></i><p>Arraste e solte o arquivo PDF aqui</p><small>ou clique para selecionar o arquivo</small>';
+}
+function checkButtonState(){
+  var metodo=document.querySelector('input[name="comparisonMethod"]:checked').value;
+  var temNomes=candidatesInput.value.trim()!=='';
+  var temFonte = metodo==='pdf' ? pdfFile.files.length>0 : doiInput.value.trim()!=='';
+  compareButton.disabled = !(temNomes && temFonte);
+  if(!temNomes && temFonte){
+    warningMessage.style.display='flex';
+    warningMessage.innerHTML='<i class="fas fa-exclamation-triangle"></i> Informe os nomes dos candidatos para comparação.';
+  } else warningMessage.style.display='none';
+}
+candidatesInput.addEventListener('input', checkButtonState);
+doiInput.addEventListener('input', checkButtonState);
+
+function escapar(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function status(txt,pct){
+  statusBox.style.display='block';
+  statusTexto.textContent=txt;
+  statusBarra.style.width=(pct==null?0:Math.round(pct*100))+'%';
+}
+function limparMensagens(){
+  errorMessage.style.display='none';
+  infoMessage.style.display='none';
+  statusBox.style.display='none';
+}
+function erro(msg){
+  errorMessage.style.display='flex';
+  errorMessage.innerHTML='<i class="fas fa-exclamation-circle"></i> '+msg;
+}
+function informar(msg){
+  infoMessage.style.display='flex';
+  infoMessage.innerHTML='<i class="fas fa-circle-info"></i> '+msg;
+}
+
+/* --------------------------------------------------------------------------
+ * Leitura do PDF, com OCR automático para arquivos digitalizados
+ * ----------------------------------------------------------------------- */
+async function lerLinhasDoPDF(file){
+  var pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+  var linhas=[], caracteres=0;
+  for(var p=1;p<=pdf.numPages;p++){
+    status('Lendo página '+p+' de '+pdf.numPages+'…', p/pdf.numPages);
+    var pagina = await pdf.getPage(p);
+    var conteudo = await pagina.getTextContent();
+    var lp = LattesParser.linhasDoPDFPagina(conteudo);
+    lp.forEach(function(l){ caracteres+=l.length; });
+    linhas = linhas.concat(lp);
+  }
+  /* Menos de ~120 caracteres por página indica PDF de imagem. */
+  if(caracteres/pdf.numPages < 120){
+    return { linhas: await ocrDoPDF(pdf), ocr:true };
+  }
+  return { linhas: linhas, ocr:false };
+}
+
+/* OCR em português do Brasil. O modelo de idioma (~15 MB) é baixado na
+   primeira execução e fica em cache no navegador. */
+async function ocrDoPDF(pdf){
+  status('PDF sem texto — preparando reconhecimento óptico (pode demorar)…', 0);
+  var worker = await Tesseract.createWorker('por', 1, {
+    logger: function(m){
+      if(m.status==='recognizing text') status('Reconhecendo texto (OCR)…', m.progress);
+      else if(m.status) status('OCR: '+m.status+'…', m.progress);
+    }
+  });
+  var linhas=[];
+  try {
+    for(var p=1;p<=pdf.numPages;p++){
+      var pagina = await pdf.getPage(p);
+      var viewport = pagina.getViewport({scale:2});
+      var canvas = document.createElement('canvas');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await pagina.render({canvasContext: canvas.getContext('2d'), viewport: viewport}).promise;
+      status('OCR — página '+p+' de '+pdf.numPages+'…', (p-1)/pdf.numPages);
+      var r = await worker.recognize(canvas);
+      (r.data.text||'').split(/\r?\n/).forEach(function(l){
+        linhas.push(l.replace(/\s+/g,' ').trim());
+      });
+      canvas.width = canvas.height = 0;   // libera memória
+    }
+  } finally { await worker.terminate(); }
+  return linhas;
+}
+
+/* --------------------------------------------------------------------------
+ * Consulta de autores por DOI (Crossref)
+ * ----------------------------------------------------------------------- */
+/* A Crossref representa autores de duas formas: pessoas, com os campos
+   "given"/"family", e entidades coletivas (consórcios, grupos de trabalho),
+   com o campo "name". Ler apenas given/family faz sumir a autoria coletiva. */
+
+/* A barra do DOI faz parte do caminho da URL e NÃO pode ser percent-encoded:
+   encodeURIComponent inteiro transformaria "10.1590/2175-..." em
+   "10.1590%2F2175-..." e a Crossref responderia 404. Codifica-se cada
+   segmento separadamente, preservando as barras. */
+function normalizarDOI(bruto){
+  var d = String(bruto).trim()
+    .replace(/^\s*(?:doi\s*:)\s*/i, '')                       // "doi:10.x"
+    .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')          // URL completa
+    .replace(/\s+/g, '');
+  return d;
+}
+function caminhoDOI(doi){
+  return doi.split('/').map(encodeURIComponent).join('/');
+}
+
+async function autoresDoDOI(doiBruto, email){
+  var doi = normalizarDOI(doiBruto);
+  if(!/^10\.\d{4,9}\//.test(doi)) throw new Error('FORMATO');
+  var url='https://api.crossref.org/works/'+caminhoDOI(doi);
+  if(email) url += '?mailto='+encodeURIComponent(email);
+  var resp = await fetch(url);
+  if(resp.status===429) throw new Error('LIMITE');
+  if(resp.status===404) throw new Error('NAO_ENCONTRADO');
+  if(!resp.ok) throw new Error('HTTP_'+resp.status);
+  var dados = await resp.json();
+  var pessoas=[], coletivos=[];
+  (dados.message.author||[]).forEach(function(a){
+    if(a.name){ coletivos.push(String(a.name).trim()); return; }
+    var n=((a.given||'')+' '+(a.family||'')).trim();
+    if(n) pessoas.push(n);
+  });
+  return { pessoas:pessoas, coletivos:coletivos, doi:doi,
+           titulo:(dados.message.title||[])[0]||'' };
+}
+
+/* --------------------------------------------------------------------------
+ * Fluxo principal
+ * ----------------------------------------------------------------------- */
+async function comparar(){
+  compareButton.disabled=true;
+  compareButton.classList.add('btn-processing');
+  limparMensagens();
+  resultsSection.style.display='none';
+
+  try {
+    var candidatos = candidatesInput.value.split(',')
+      .map(function(n){ return n.trim(); }).filter(Boolean);
+    var metodo = document.querySelector('input[name="comparisonMethod"]:checked').value;
+    var blocos, titular=[], ocr=false, diag='';
+    fonteDOI = null;
+
+    if(metodo==='pdf'){
+      var leitura = await lerLinhasDoPDF(pdfFile.files[0]);
+      ocr = leitura.ocr;
+      if(!leitura.linhas.join('').trim()){
+        erro('Não foi possível extrair texto deste PDF, nem mesmo por OCR. Verifique se o arquivo está íntegro.');
+        return;
+      }
+      status('Analisando estrutura do currículo…', 1);
+      var todos = LattesParser.segmentar(leitura.linhas);
+      blocos = LattesParser.blocosRelevantes(todos);
+      titular = LattesNomes.nomesDoTitular(leitura.linhas);
+      if(!blocos.length){
+        erro('Nenhuma seção reconhecível do Lattes foi encontrada. O arquivo é mesmo um currículo Lattes impresso em PDF?');
+        return;
+      }
+      diag = blocos.length+' seções analisadas'+(ocr?' (texto obtido por OCR)':'');
+    } else {
+      var email = emailInput.value.trim();
+      var reg;
+      try {
+        status('Consultando a Crossref…', 0.5);
+        reg = await autoresDoDOI(doiInput.value.trim(), email);
+      } catch(e){
+        if(e.message==='FORMATO'){
+          erro('O texto informado não parece um DOI. Um DOI começa por <code>10.</code> seguido de barra, como <code>10.1002/ecy.3900</code>.');
+        } else if(e.message==='LIMITE'){
+          erro('A Crossref recusou a consulta por excesso de requisições. Aguarde alguns instantes e tente de novo — informar seu e-mail no campo acima reduz a chance de isso acontecer.');
+        } else if(e.message==='NAO_ENCONTRADO'){
+          erro('DOI não encontrado na Crossref. Confira o número digitado.');
+        } else {
+          erro('Não foi possível consultar a Crossref ('+escapar(e.message)+'). Verifique sua conexão.');
         }
-        
-        // Verificar estado do botão
-        function checkButtonState() {
-            const hasCandidates = candidatesInput.value.trim() !== '';
-            const hasPdf = document.querySelector('input[name="comparisonMethod"]:checked').value === 'pdf' && pdfFile.files.length > 0;
-            const hasDoi = document.querySelector('input[name="comparisonMethod"]:checked').value === 'doi' && doiInput.value.trim() !== '';
-            
-            compareButton.disabled = !(hasCandidates && (hasPdf || hasDoi));
-            
-            // Mostrar aviso se faltar nomes dos candidatos
-            if (!hasCandidates && (hasPdf || hasDoi)) {
-                warningMessage.style.display = 'flex';
-                warningMessage.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Por favor, insira os nomes dos candidatos para comparação.';
-            } else {
-                warningMessage.style.display = 'none';
-            }
-        }
-        
-        candidatesInput.addEventListener('input', checkButtonState);
-        doiInput.addEventListener('input', checkButtonState);
-        
-        // Função para calcular similaridade entre strings (equivalente ao SequenceMatcher do Python)
-        function calculateSimilarity(str1, str2) {
-            const len1 = str1.length;
-            const len2 = str2.length;
-            
-            // Matriz para armazenar as similaridades
-            const matrix = Array(len1 + 1).fill(null).map(() => Array(len2 + 1).fill(0));
-            
-            // Preencher a primeira linha e coluna
-            for (let i = 0; i <= len1; i++) matrix[i][0] = i;
-            for (let j = 0; j <= len2; j++) matrix[0][j] = j;
-            
-            // Preencher o resto da matriz
-            for (let i = 1; i <= len1; i++) {
-                for (let j = 1; j <= len2; j++) {
-                    const cost = str1[i - 1] === str2[j - 1] ? 0 : 1;
-                    matrix[i][j] = Math.min(
-                        matrix[i - 1][j] + 1,      // deleção
-                        matrix[i][j - 1] + 1,      // inserção
-                        matrix[i - 1][j - 1] + cost // substituição
-                    );
-                }
-            }
-            
-            // Calcular a distância de Levenshtein
-            const distance = matrix[len1][len2];
-            
-            // Calcular a similaridade (inverso da distância normalizada)
-            const maxLength = Math.max(len1, len2);
-            return maxLength === 0 ? 1 : 1 - (distance / maxLength);
-        }
-        
-        // Funções de processamento de texto (equivalentes às do Python)
-        
-        function marcarInicioNome(text) {
-            return text.replace(/\b\d+\.\s*/g, '@nome');
-        }
-        
-        function marcarFimNomeAposInicio(text) {
-            const endPattern = /\.\s([A-ZÀ-Ú][a-zA-ZÀ-ú]{2,}|\d{4})/g;
-            let result = '';
-            let lastIndex = 0;
-            let match;
-            
-            while ((match = endPattern.exec(text)) !== null) {
-                const startIndex = text.lastIndexOf('@nome', match.index);
-                if (startIndex !== -1) {
-                    result += text.substring(lastIndex, startIndex);
-                    result += text.substring(startIndex, match.index);
-                    result += '@fim_nome';
-                    lastIndex = match.index;
-                }
-            }
-            
-            return result + text.substring(lastIndex);
-        }
-        
-        function formatarQuebrasParagrafo(text) {
-            const substituicoes = [
-                [/@nome/g, '\n'],
-                [/@fim_nome/g, '\n'],
-                [/Integrantes:/g, '\nIntegrantes:\n'],
-                [/\bIntegrante\b/g, '\n• '],
-                [/\bCoordenador\b/g, '\nCoordenador:\n'],
-                [/\s\/\s/g, '\n'],
-                [/;/g, '\n'],
-                [/In:/g, '\nPublicado em:\n'],
-                [/\.\s*\(Org\.\)/g, '\n(Organizador)\n'],
-                [/\(Org\.\)/g, '\n(Organizador)\n']
-            ];
-            
-            substituicoes.forEach(([padrao, substituicao]) => {
-                text = text.replace(padrao, substituicao);
-            });
-            
-            text = text.replace(/ +/g, ' ');
-            text = text.replace(/\n /g, '\n');
-            text = text.replace(/\n{3,}/g, '\n\n');
-            
-            return text.trim();
-        }
-        
-        function limparTexto(text) {
-            const linhas = text.split('\n');
-            const linhasLimpa = [];
-            
-            for (const linha of linhas) {
-                const original = linha;
-                let linhaLimpa = linha.trim();
-                
-                if (original.length >= 60) continue;
-                if (/\d/.test(linhaLimpa)) continue;
-                if(/[:?!]/.test(linhaLimpa)) continue;
-                if(/[\(\)\{\}\[\]]/.test(linhaLimpa)) continue;
-                if(linhaLimpa.split(' ').length === 1) continue;
-                
-                linhaLimpa = linhaLimpa.replace(/[-\s]+$/, '');
-                linhasLimpa.push(linhaLimpa);
-            }
-            
-            return linhasLimpa.join('\n');
-        }
-        
-        function normalizarNomes(text) {
-            const linhas = text.split('\n');
-            const linhasNormalizadas = [];
-            
-            for (const linha of linhas) {
-                let linhaNormalizada = linha.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-                linhaNormalizada = linhaNormalizada.replace(/[^a-zA-Z\s]/g, ' ');
-                linhaNormalizada = linhaNormalizada.replace(/\s+/g, ' ').trim().toUpperCase();
-                linhasNormalizadas.push(linhaNormalizada);
-            }
-            
-            return linhasNormalizadas.join('\n');
-        }
-        
-        function removerParticulas(text) {
-            const particulas = new Set(["DA", "DE", "DO", "DAS", "DOS", "VAN", "JR", "JUNIOR"]);
-            const linhas = text.split('\n');
-            const linhasLimpa = [];
-            
-            for (const linha of linhas) {
-                const palavras = linha.split(' ');
-                if (palavras.length > 2) {
-                    const palavrasFiltradas = palavras.filter(p => !particulas.has(p));
-                    linhasLimpa.push(palavrasFiltradas.join(' '));
-                } else {
-                    linhasLimpa.push(linha);
-                }
-            }
-            
-            return linhasLimpa.join('\n');
-        }
-        
-        function processarNome(nome) {
-            let nomeProcessado = nome.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-            nomeProcessado = nomeProcessado.replace(/[^a-zA-Z\s]/g, ' ');
-            nomeProcessado = nomeProcessado.replace(/\s+/g, ' ').trim().toUpperCase();
-            
-            const partes = nomeProcessado.split(' ');
-            const particulas = new Set(["DA", "DE", "DO", "DAS", "DOS", "VAN", "JR", "JUNIOR"]);
-            
-            if (partes.length > 2) {
-                const partesFiltradas = partes.filter(p => !particulas.has(p));
-                return partesFiltradas.join(' ');
-            }
-            
-            return nomeProcessado;
-        }
-        
-        function gerarCombinacoesNomes(partes) {
-            const combinacoes = new Set();
-            const n = partes.length;
-            
-            // Combinações não abreviadas
-            if (n >= 2) {
-                combinacoes.add(partes.join(' '));
-                combinacoes.add(`${partes[n-1]} ${partes.slice(0, n-1).join(' ')}`);
-                
-                if (n >= 3) {
-                    combinacoes.add(`${partes.slice(n-2).join(' ')} ${partes.slice(0, n-2).join(' ')}`);
-                }
-            }
-            
-            // Abreviações progressivas
-            if (n >= 3) {
-                if (n === 3) {
-                    combinacoes.add(`${partes[0]} ${partes[1][0]} ${partes[2]}`);
-                } else {
-                    for (let qtd = 1; qtd < n-1; qtd++) {
-                        for (let inicio = 1; inicio <= (n-1) - qtd; inicio++) {
-                            const temp = [...partes];
-                            for (let i = inicio; i < inicio + qtd; i++) {
-                                temp[i] = temp[i][0];
-                            }
-                            combinacoes.add(temp.join(' '));
-                        }
-                    }
-                }
-            }
-            
-            // Último nome primeiro com abreviações
-            if (n >= 2) {
-                const ultimo = [partes[n-1]];
-                const demais = partes.slice(0, n-1);
-                
-                for (let qtd = 1; qtd <= demais.length; qtd++) {
-                    for (let inicio = 0; inicio <= demais.length - qtd; inicio++) {
-                        const temp = [];
-                        for (let i = 0; i < demais.length; i++) {
-                            if (inicio <= i && i < inicio + qtd) {
-                                temp.push(demais[i][0]);
-                            } else {
-                                temp.push(demais[i]);
-                            }
-                        }
-                        combinacoes.add(`${ultimo.join(' ')} ${temp.join(' ')}`);
-                    }
-                }
-            }
-            
-            // Dois últimos primeiro com abreviações
-            if (n >= 3) {
-                const doisUltimos = partes.slice(n-2);
-                const demais = partes.slice(0, n-2);
-                
-                if (demais.length > 0) {
-                    if (n === 3) {
-                        combinacoes.add(`${doisUltimos.join(' ')} ${demais[0][0]}`);
-                        combinacoes.add(`${doisUltimos.join(' ')} ${demais[0]}`);
-                    } else {
-                        for (let qtd = 1; qtd <= demais.length; qtd++) {
-                            for (let inicio = 0; inicio <= demais.length - qtd; inicio++) {
-                                const temp = [];
-                                for (let i = 0; i < demais.length; i++) {
-                                    if (inicio <= i && i < inicio + qtd) {
-                                        temp.push(demais[i][0]);
-                                    } else {
-                                        temp.push(demais[i]);
-                                    }
-                                }
-                                combinacoes.add(`${doisUltimos.join(' ')} ${temp.join(' ')}`);
-                            }
-                        }
-                    }
-                }
-            }
-            
-            return Array.from(combinacoes);
-        }
-        
-        // Função para extrair texto do PDF
-        async function extrairTextoDoPDF(file) {
-            const arrayBuffer = await file.arrayBuffer();
-            const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
-            let textoCompleto = '';
-            
-            for (let i = 1; i <= pdf.numPages; i++) {
-                const page = await pdf.getPage(i);
-                const textContent = await page.getTextContent();
-                const pageText = textContent.items.map(item => item.str).join(' ');
-                textoCompleto += pageText + '\n';
-            }
-            
-            return textoCompleto;
-        }
-        
-        // Função para obter autores a partir do DOI
-        async function getAuthorsFromDoi(doi) {
-            try {
-                const response = await fetch(`https://api.crossref.org/works/${doi}`);
-                if (!response.ok) return null;
-                
-                const data = await response.json();
-                const authorData = data.message.author || [];
-                return authorData.map(author => 
-                    `${author.given || ''} ${author.family || ''}`.trim()
-                );
-            } catch (error) {
-                console.error('Erro ao buscar autores:', error);
-                return null;
-            }
-        }
-        
-        // Função principal de comparação
-        async function compararNomes() {
-            try {
-                // Exibir indicador de processamento
-                compareButton.disabled = true;
-                compareButton.classList.add('btn-processing');
-                
-                // Limpar mensagens de erro
-                errorMessage.style.display = 'none';
-                
-                // Processar nomes dos candidatos
-                const nomesCandidatos = candidatesInput.value
-                    .split(',')
-                    .map(nome => nome.trim())
-                    .filter(nome => nome);
-                
-                const candidatos = nomesCandidatos.map(nome => {
-                    const processado = processarNome(nome);
-                    const partes = processado.split(' ');
-                    const combinacoes = gerarCombinacoesNomes(partes);
-                    return {
-                        original: nome,
-                        combinations: combinacoes
-                    };
-                });
-                
-                // Obter nomes para comparação
-                let nomesComparacao = [];
-                
-                if (document.querySelector('input[name="comparisonMethod"]:checked').value === 'pdf') {
-                    // Processar PDF
-                    const file = pdfFile.files[0];
-                    const rawText = await extrairTextoDoPDF(file);
-                    const cleanedText = rawText.replace(/\s+/g, ' ');
-                    const textoMarcado = marcarInicioNome(cleanedText);
-                    const textoMarcado2 = marcarFimNomeAposInicio(textoMarcado);
-                    const textoFormatado = formatarQuebrasParagrafo(textoMarcado2);
-                    const textoLimpo = limparTexto(textoFormatado);
-                    const textoNormalizado = normalizarNomes(textoLimpo);
-                    const textoSemParticulas = removerParticulas(textoNormalizado);
-                    
-                    nomesComparacao = textoSemParticulas
-                        .split('\n')
-                        .map(linha => linha.trim())
-                        .filter(linha => linha);
-                } else {
-                    // Processar DOI
-                    const doi = doiInput.value.trim();
-                    const autores = await getAuthorsFromDoi(doi);
-                    
-                    if (!autores) {
-                        errorMessage.style.display = 'flex';
-                        errorMessage.innerHTML = '<i class="fas fa-exclamation-circle"></i> DOI inválido ou não encontrado. Verifique o número e tente novamente.';
-                        return;
-                    }
-                    
-                    const textoAutores = autores.join('\n');
-                    const textoNormalizado = normalizarNomes(textoAutores);
-                    const textoSemParticulas = removerParticulas(textoNormalizado);
-                    
-                    nomesComparacao = textoSemParticulas
-                        .split('\n')
-                        .map(linha => linha.trim())
-                        .filter(linha => linha);
-                }
-                
-                // Realizar comparações
-                const threshold = precisionSlider.value / 100;
-                const resultados = [];
-                
-                for (const candidato of candidatos) {
-                    const encontrados = new Set();
-                    
-                    for (const combinacao of candidato.combinations) {
-                        for (const nome of nomesComparacao) {
-                            const similaridade = calculateSimilarity(combinacao, nome);
-                            if (similaridade >= threshold) {
-                                encontrados.add(nome);
-                            }
-                        }
-                    }
-                    
-                    if (encontrados.size > 0) {
-                        resultados.push({
-                            buscado: candidato.original,
-                            encontrados: Array.from(encontrados)
-                        });
-                    }
-                }
-                
-                // Exibir resultados
-                resultsSection.style.display = 'block';
-                resultsContainer.innerHTML = '';
-                
-                if (resultados.length > 0) {
-                    for (const resultado of resultados) {
-                        const resultadoDiv = document.createElement('div');
-                        resultadoDiv.className = 'result-item';
-                        resultadoDiv.innerHTML = `
-                            <h3><i class="fas fa-user"></i> ${resultado.buscado}</h3>
-                            <p><strong>Nome(s) encontrado(s):</strong></p>
-                            <ul>
-                                ${resultado.encontrados.map(nome => `<li>${nome}</li>`).join('')}
-                            </ul>
-                        `;
-                        resultsContainer.appendChild(resultadoDiv);
-                    }
-                } else {
-                    resultsContainer.innerHTML = `
-                        <div class="no-results">
-                            <i class="fas fa-search-minus"></i>
-                            <p><strong>Nenhuma correspondência encontrada</strong></p>
-                        </div>
-                    `;
-                }
-                
-            } catch (error) {
-                console.error('Erro durante o processamento:', error);
-                errorMessage.style.display = 'flex';
-                errorMessage.innerHTML = `<i class="fas fa-exclamation-circle"></i> Erro durante o processamento: ${error.message}`;
-            } finally {
-                // Remover indicador de processamento
-                compareButton.classList.remove('btn-processing');
-                // Verificar se o botão deve ser habilitado ou não
-                checkButtonState();
-            }
-        }
-        
-        // Adicionar evento ao botão
-        compareButton.addEventListener('click', compararNomes);
-    </script>
+        return;
+      }
+      if(!reg.pessoas.length && !reg.coletivos.length){
+        erro('O DOI foi encontrado, mas o registro da Crossref não traz lista de autores.');
+        return;
+      }
+      fonteDOI = reg;
+      /* Os autores já vêm estruturados da Crossref: entrega-os prontos em
+         "nomes", sem serializar em texto. */
+      var nomesDOI = reg.pessoas.map(function(n){
+        return {nome:n, papel:'coautor(a)'};
+      }).concat(reg.coletivos.map(function(c){
+        return {nome:c, papel:'autoria coletiva'};
+      }));
+      blocos = [{
+        secao:'Autores da publicação', subsecao:null, vinculo:'COAUTORIA',
+        detalhe:'coautoria na publicação', grau:null, relevante:true, duplicata:false,
+        linhas:reg.pessoas, texto:reg.titulo||'Publicação', nomes:nomesDOI
+      }];
+      diag = reg.pessoas.length+' autor(es) individual(is) obtido(s) da Crossref'+
+             (reg.coletivos.length?' + '+reg.coletivos.length+' autoria(s) coletiva(s)':'')+
+             (email?' — consulta identificada':'');
+    }
+
+    status('Comparando nomes…', 1);
+    var resultados = LattesNomes.buscar(candidatos, blocos, {
+      dividirEntradas: metodo==='pdf' ? LattesParser.dividirEntradas : null,
+      descreverVinculo: LattesParser.descreverVinculo,
+      excluir: titular,
+      confiancaMinima: confiancaSelect.value
+    });
+
+    statusBox.style.display='none';
+    exibir(resultados, candidatos, diag, ocr);
+
+  } catch(err){
+    console.error(err);
+    erro('Erro durante o processamento: '+escapar(err.message));
+  } finally {
+    compareButton.classList.remove('btn-processing');
+    checkButtonState();
+  }
+}
+
+var ROTULO_VINCULO = {
+  COAUTORIA:'coautoria', ORIENTACAO:'orientação', BANCA:'banca',
+  PROJETO:'projeto', FORMACAO:'orientou o titular'
+};
+var fonteDOI = null;
+
+/* Painel de auditoria: mostra exatamente o que a Crossref devolveu. Sem isso,
+   um "nada encontrado" é indistinguível de metadados incompletos. */
+function painelDOI(){
+  if(!fonteDOI) return '';
+  var html = '<div class="collapsible" style="margin-bottom:18px">'+
+    '<div class="collapsible-header"><span>Autores registrados na Crossref ('+
+      (fonteDOI.pessoas.length+fonteDOI.coletivos.length)+')</span>'+
+      '<i class="fas fa-chevron-down"></i></div><div class="collapsible-content">';
+  if(fonteDOI.titulo) html += '<p style="margin-bottom:10px"><em>'+escapar(fonteDOI.titulo)+'</em></p>';
+  if(fonteDOI.coletivos.length){
+    html += '<p><strong>Autoria coletiva:</strong></p><ul style="padding-left:20px;margin-bottom:10px">'+
+      fonteDOI.coletivos.map(function(c){ return '<li>'+escapar(c)+'</li>'; }).join('')+'</ul>';
+  }
+  if(fonteDOI.pessoas.length){
+    html += '<p><strong>Autores individuais:</strong></p>'+
+      '<p style="font-size:0.9rem;color:#555">'+
+      fonteDOI.pessoas.map(escapar).join(' &nbsp;·&nbsp; ')+'</p>';
+  } else {
+    html += '<p style="font-size:0.9rem;color:#555">Nenhum autor individual consta do registro.</p>';
+  }
+  html += '</div></div>';
+  return html;
+}
+
+/* Reatribui os eventos dos cabeçalhos colapsáveis criados dinamicamente.
+   Necessário porque reescrever innerHTML descarta os listeners anteriores. */
+function ligarColapsaveis(){
+  resultsContainer.querySelectorAll('.collapsible-header').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentElement.classList.toggle('active'); });
+  });
+}
+
+function exibir(resultados, candidatos, diag, ocr){
+  resultsSection.style.display='block';
+  resultsContainer.innerHTML='';
+  var achados = resultados.map(function(r){ return r.candidato; });
+  var semVinculo = candidatos.filter(function(c){ return achados.indexOf(c)===-1; });
+
+  resumoBusca.innerHTML =
+    '<strong>'+resultados.length+'</strong> de <strong>'+candidatos.length+
+    '</strong> candidato(s) com vínculo detectado &nbsp;·&nbsp; '+escapar(diag)+
+    ' &nbsp;·&nbsp; confiança mínima: '+confiancaSelect.value +
+    (ocr ? '<br><i class="fas fa-triangle-exclamation"></i> <strong>Texto obtido por OCR:</strong> a grafia dos nomes pode conter erros de leitura, o que aumenta tanto falsos negativos quanto falsos positivos. Confira com atenção redobrada.' : '') +
+    ((fonteDOI && fonteDOI.coletivos.length && !fonteDOI.pessoas.length)
+      ? '<br><i class="fas fa-triangle-exclamation"></i> <strong>Registro apenas com autoria coletiva</strong> ('+escapar(fonteDOI.coletivos[0])+'). Este DOI não lista autores individuais, de modo que os pesquisadores que integram o grupo não podem ser localizados por aqui. Ausência de resultado não significa ausência de coautoria — confira pelo currículo Lattes.'
+      : '') +
+    ((fonteDOI && fonteDOI.coletivos.length && fonteDOI.pessoas.length)
+      ? '<br><i class="fas fa-circle-info"></i> O registro traz também autoria coletiva ('+escapar(fonteDOI.coletivos[0])+'), além dos autores individuais.'
+      : '');
+
+  if(!resultados.length){
+    resultsContainer.innerHTML = painelDOI() +
+      '<div class="no-results"><i class="fas fa-search-minus"></i>'+
+      '<p><strong>Nenhum vínculo encontrado</strong></p>'+
+      '<p>Nenhum dos nomes informados foi localizado nas seções analisadas.</p></div>';
+    ligarColapsaveis();
+    return;
+  }
+
+  resultsContainer.innerHTML = painelDOI();
+  ligarColapsaveis();
+
+  resultados.sort(function(a,b){ return b.totalOcorrencias-a.totalOcorrencias; });
+
+  resultados.forEach(function(r){
+    var chips = Object.keys(r.vinculos).map(function(v){
+      return '<span class="chip '+v+'">'+ROTULO_VINCULO[v]+' × '+r.vinculos[v]+'</span>';
+    }).join('');
+
+    var vistos={}, itens=[];
+    r.grafias.forEach(function(g){
+      g.ocorrencias.forEach(function(o){
+        if(o.duplicata) return;
+        var k=o.rotulo+'|'+o.papel;
+        if(vistos[k]) return; vistos[k]=1;
+        itens.push('<li><b>'+escapar(o.rotulo)+'</b> — '+escapar(o.papel)+
+                   '<span>'+escapar(o.contexto)+'…</span></li>');
+      });
+    });
+
+    var div=document.createElement('div');
+    div.className='result-item '+r.confianca;
+    div.innerHTML =
+      '<div class="result-head">'+
+        '<h3><i class="fas fa-user"></i> '+escapar(r.candidato)+'</h3>'+
+        '<span class="selo '+r.confianca+'">confiança '+r.confianca+'</span>'+
+        '<span style="color:#777;font-size:0.88rem">'+r.totalOcorrencias+' ocorrência(s)</span>'+
+      '</div>'+
+      '<div class="chips">'+chips+'</div>'+
+      '<div class="grafias">Grafias localizadas: '+
+        r.grafias.slice(0,8).map(function(g){ return '<code>'+escapar(g.grafia)+'</code>'; }).join('')+
+        (r.grafias.length>8 ? ' <em>e mais '+(r.grafias.length-8)+'</em>' : '')+
+      '</div>'+
+      '<div class="detalhes">'+
+        '<button class="btn-secundario">Ver os '+itens.length+' tipo(s) de vínculo</button>'+
+        '<ul style="display:none">'+itens.join('')+'</ul>'+
+      '</div>';
+    div.querySelector('.btn-secundario').addEventListener('click', function(){
+      var ul=div.querySelector('.detalhes ul');
+      var aberto = ul.style.display!=='none';
+      ul.style.display = aberto ? 'none':'block';
+      this.textContent = aberto ? 'Ver os '+itens.length+' tipo(s) de vínculo' : 'Ocultar detalhes';
+    });
+    resultsContainer.appendChild(div);
+  });
+
+  if(semVinculo.length){
+    var d=document.createElement('div');
+    d.className='rodape-aviso';
+    d.innerHTML='<i class="fas fa-circle-check"></i> Sem vínculo detectado: '+
+                escapar(semVinculo.join(', '))+'.';
+    resultsContainer.appendChild(d);
+  }
+}
+
+compareButton.addEventListener('click', comparar);
+</script>
 </body>
 </html>
